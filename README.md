@@ -1,6 +1,6 @@
 # FSSAI & BIS Packaging Compliance Auditor
 
-Checking food-contact packaging compliance by hand gets messy fast. A supplier sends a digital spec sheet in one PDF, a scanned lab certificate in another, and I end up cross-checking migration numbers, heavy metals, and ink declarations against FSSAI rules and BIS standards. I built this tool to automate that audit locally using Ollama, ChromaDB, and Streamlit—no supplier PDFs ever leave your machine. My schema drafts and working notes live in [Compliance Analysis](https://notebook.google.com/notebook/177d624b-dfea-4dc3-8e27-3ee12598fb82).
+Checking food-contact packaging compliance by hand gets messy fast. A supplier sends a digital spec sheet in one PDF, a scanned lab certificate in another, and I end up cross-checking migration numbers, heavy metals, and ink declarations against FSSAI rules and BIS standards. I built this tool to automate that audit locally using Ollama, ChromaDB, and Streamlit-no supplier PDFs ever leave your machine. My schema drafts and working notes live in [Compliance Analysis](https://notebook.google.com/notebook/177d624b-dfea-4dc3-8e27-3ee12598fb82).
 
 ## How it works
 
@@ -32,7 +32,7 @@ Supplier PDFs (single packet or separate TDS + CoA files)
 
 '''
 
-A key design call I made was keeping Step 3 strictly **universal**. Every printed plastic package needs OML, heavy metals, and ink compliance, so Python safely blocks those upfront. Polymer-specific SMLs (Antimony for PET, BPA for Polycarbonate, DEHP for PVC) wait until Step 4—otherwise the pipeline would constantly reject completely safe materials that don't use those chemicals.
+A key design call I made was keeping Step 3 strictly **universal**. Every printed plastic package needs OML, heavy metals, and ink compliance, so Python safely blocks those upfront. Polymer-specific SMLs (Antimony for PET, BPA for Polycarbonate, DEHP for PVC) wait until Step 4-otherwise the pipeline would constantly reject completely safe materials that don't use those chemicals.
 
 I also kept the extraction step literal: it pulls numbers and units as written without converting or summarizing, leaving any math for Step 4.
 
@@ -50,7 +50,7 @@ The base rules I pull from are **FSSAI (Packaging) Regulations, 2018** along wit
 
 My starting schema captured polymer base, intended contact category, thermal limits, OML (<= 60 mg/kg or <= 10 mg/dm² per IS 9845), heavy metals sum (<= 100 ppm for Pb, Cd, Hg, Cr VI) plus individual values, SMLs for Ba, Co, and Sb, and IS 15495 ink compliance. Comparing that schema against the actual gazettes surfaced a batch of gaps I added afterward:
 
-* **Extra SMLs (Table 1 & 2022 amendment):** 'copper_cu' (5.0 mg/kg), 'iron_fe' (48.0), 'lithium_li' (0.6), 'manganese_mn' (0.6), 'zinc_zn' (25.0), 'dehp' (1.5), and 'bpa_bisphenol_a'—alongside existing limits like Antimony in PET (0.04 mg/kg), Barium (1.0), and Cobalt (0.05).
+* **Extra SMLs (Table 1 & 2022 amendment):** 'copper_cu' (5.0 mg/kg), 'iron_fe' (48.0), 'lithium_li' (0.6), 'manganese_mn' (0.6), 'zinc_zn' (25.0), 'dehp' (1.5), and 'bpa_bisphenol_a'-alongside existing limits like Antimony in PET (0.04 mg/kg), Barium (1.0), and Cobalt (0.05).
 * **Ink Arsenic:** 'arsenic_as_ppm' (<= 25 ppm under IS 15495:2020).
 * **Migration test conditions:** 'test_conditions.simulant_used' and 'temperature_time', because a film that passes in water can still fail in n-heptane for fatty foods.
 * **Colorants:** 'colorant_compliance_is9833' and 'visible_colour_migration_detected' (no naked-eye bleed into the simulant).
@@ -84,7 +84,7 @@ With 'top_k=3', ChromaDB missed BPA rules on a Polycarbonate test payload and pa
 
 ### False positives and LLM self-contradictions
 
-Testing a split PET packet ('PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf') caught two subtle prompt bugs back to back. On Run 1, every chemical test passed, yet the auditor failed the packet because voluntary 'pfas_free_declaration' and 'nias_compliance_declaration' fields were 'null'. After I relaxed that rule on Run 2, the model explained in the body text that 8 unlisted SMLs (Co, Cu, Fe, Li, Mn, Zn, DEHP, BPA) were informational and didn't fail the audit—then immediately listed all 8 under **Summary of Failures** and issued a **FAIL**. Adding explicit *don't fail on optional nulls* wording plus a consistency rule (the summary can only list real violations from the analysis above; otherwise 'None' and 'PASS') fixed it cleanly.
+Testing a split PET packet ('PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf') caught two subtle prompt bugs back to back. On Run 1, every chemical test passed, yet the auditor failed the packet because voluntary 'pfas_free_declaration' and 'nias_compliance_declaration' fields were 'null'. After I relaxed that rule on Run 2, the model explained in the body text that 8 unlisted SMLs (Co, Cu, Fe, Li, Mn, Zn, DEHP, BPA) were informational and didn't fail the audit-then immediately listed all 8 under **Summary of Failures** and issued a **FAIL**. Adding explicit *don't fail on optional nulls* wording plus a consistency rule (the summary can only list real violations from the analysis above; otherwise 'None' and 'PASS') fixed it cleanly.
 
 ### Split supplier files ('TDS' + 'CoA')
 
@@ -95,7 +95,7 @@ Suppliers usually send polymer/ink specs and lab reports as separate PDFs. Initi
 * 'duckduckgo-search' was renamed to 'ddgs' ('pip uninstall duckduckgo-search && pip install ddgs'), which fixed the runtime warnings and empty scrapes I was hitting.
 * ChromaDB throws 'NotFoundError: Collection [fssai_regulations] does not exist' until 'build_chroma_db.py' runs once, so I switched to 'get_or_create_collection'.
 * Clicking a download button used to wipe the Streamlit screen, so I moved results into 'st.session_state.processed_data', added unique 'key=' values on buttons to stop 'StreamlitDuplicateElementId', and made Step 3 halts export an "Incomplete Data" PDF instead of leaving dead text in the table.
-* 'st.components.v1.html' is slated for removal after June 1, 2026; replacing it with either 'st.html(css + raw_html_table)' or 'st.iframe(src="data:text/html;charset=utf-8," + requests.utils.quote(css + raw_html_table), height=400)' clears the warning (just skip 'scrolling=True' on 'st.iframe', since it throws 'TypeError' in this Streamlit version—handle vertical overflow in CSS with 'overflow-y: auto; max-height: 400px; display: block;' instead).
+* 'st.components.v1.html' is slated for removal after June 1, 2026; replacing it with either 'st.html(css + raw_html_table)' or 'st.iframe(src="data:text/html;charset=utf-8," + requests.utils.quote(css + raw_html_table), height=400)' clears the warning (just skip 'scrolling=True' on 'st.iframe', since it throws 'TypeError' in this Streamlit version-handle vertical overflow in CSS with 'overflow-y: auto; max-height: 400px; display: block;' instead).
 
 
 
@@ -103,17 +103,12 @@ Suppliers usually send polymer/ink specs and lab reports as separate PDFs. Initi
 
 | Document(s) | Case | Extracted highlights | Outcome |
 | --- | --- | --- | --- |
-| 'Untitled_Document.pdf' | Full single PDF | 10 SMLs (Ba 0.1, Co 0.01, Cu 0.1, Fe 1.0, Li 0.05, Mn 0.05, Zn 1.0, Sb 0.02, DEHP 0.0, BPA 0.0 mg/kg), OML 4.2 mg/dm² (25.2 mg/kg), HM 15 ppm, IS 15495 & IS 9833, PFAS/NIAS 'true' | **PASS** — no violations |
-
-| '191623525062.pdf' | Incomplete TDS (no CoA) | Missing 'overall_migration_limit', 'heavy_metals_sum', 'ink_compliance_is15495' | **HALTED (Phase 3)** — blocked before Step 4 |
-
-| 'PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf' (Run 1) | Split packet, pre-fix | OML 4.2 mg/dm² (25.2 mg/kg), HM 4 ppm, Sb 0.02 mg/kg, IS 15495; PFAS/NIAS 'null' | **FAIL (false positive)** — tripped on missing PFAS/NIAS |
-
-| 'PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf' (Run 2) | Split packet, Rule 4 relaxed | Same values; 8 optional SMLs marked informational in body | **FAIL (contradiction)** — summary listed those 8 as failures |
-
-| 'PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf' (Runs 3 & 4) | Split packet, consistency rule | OML 4.2 mg/dm² (25.2 mg/kg), HM 4 ppm, Sb 0.02 (<= 0.04), Ba 0.1 (<= 1.0), IS 15495; optional nulls skipped | **PASS** — 'Summary of Failures: None' |
-
-| 'Doc_1_Text_TDS.pdf' + 'Doc_2_Scanned_Image_CoA.pdf' | Mixed digital TDS + scan CoA | Doc 1: 569 chars native text (BOPP, 120 °C, IS 15495); Doc 2: 0 chars (scan: OML 3.8 mg/dm², HM 5 ppm, Ba 0.1, Co 0.01 mg/kg) | **Fixture verified** — splits cleanly to PyMuPDF + LLaVA (audit PDF not recorded yet) |
+| 'Untitled_Document.pdf' | Full single PDF | 10 SMLs (Ba 0.1, Co 0.01, Cu 0.1, Fe 1.0, Li 0.05, Mn 0.05, Zn 1.0, Sb 0.02, DEHP 0.0, BPA 0.0 mg/kg), OML 4.2 mg/dm² (25.2 mg/kg), HM 15 ppm, IS 15495 & IS 9833, PFAS/NIAS 'true' | **PASS** - no violations |
+|  '191623525062.pdf' | Incomplete TDS (no CoA) | Missing 'overall_migration_limit', 'heavy_metals_sum', 'ink_compliance_is15495' | **HALTED (Phase 3)** - blocked before Step 4  |
+|  'PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf' (Run 1) | Split packet, pre-fix | OML 4.2 mg/dm² (25.2 mg/kg), HM 4 ppm, Sb 0.02 mg/kg, IS 15495; PFAS/NIAS 'null' | **FAIL (false positive)** - tripped on missing PFAS/NIAS  |
+|  'PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf' (Run 2) | Split packet, Rule 4 relaxed | Same values; 8 optional SMLs marked informational in body | **FAIL (contradiction)** - summary listed those 8 as failures  |
+|  'PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf' (Runs 3 & 4) | Split packet, consistency rule | OML 4.2 mg/dm² (25.2 mg/kg), HM 4 ppm, Sb 0.02 (<= 0.04), Ba 0.1 (<= 1.0), IS 15495; optional nulls skipped | **PASS** - 'Summary of Failures: None'  |
+| 'Doc_1_Text_TDS.pdf' + 'Doc_2_Scanned_Image_CoA.pdf' | Mixed digital TDS + scan CoA | Doc 1: 569 chars native text (BOPP, 120 °C, IS 15495); Doc 2: 0 chars (scan: OML 3.8 mg/dm², HM 5 ppm, Ba 0.1, Co 0.01 mg/kg) | **Fixture verified** - splits cleanly to PyMuPDF + LLaVA (audit PDF not recorded yet)  |
 
 Because routing checks 'len(text) < 30' page by page, all four combinations work with no code changes: text + text (~1–2 s), text + scan, scan + text, and scan + scan (~10–15 s per scanned page).
 
