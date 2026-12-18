@@ -6,7 +6,7 @@ Checking food-contact packaging compliance by hand gets messy fast. A supplier s
 
 I kept two jobs separate in the pipeline: LLMs handle reading messy documents and weighing legal context, while plain Python handles the pass/fail gatekeeping.
 
-'''text
+```text
 Supplier PDFs (single packet or separate TDS + CoA files)
         │
         ▼
@@ -30,7 +30,7 @@ Supplier PDFs (single packet or separate TDS + CoA files)
    - Local ChromaDB (fssai_regulations) + live web search (ddgs + BeautifulSoup)
    - Unit conversions + polymer-specific SML checks -> PASS / FAIL PDF report
 
-'''
+```
 
 A key design call I made was keeping Step 3 strictly **universal**. Every printed plastic package needs OML, heavy metals, and ink compliance, so Python safely blocks those upfront. Polymer-specific SMLs (Antimony for PET, BPA for Polycarbonate, DEHP for PVC) wait until Step 4-otherwise the pipeline would constantly reject completely safe materials that don't use those chemicals.
 
@@ -116,36 +116,36 @@ Because routing checks 'len(text) < 30' page by page, all four combinations work
 
 Install the dependencies:
 
-'''bash
+```bash
 
 pip install streamlit pandas openpyxl pymupdf ollama chromadb sentence-transformers requests beautifulsoup4 ddgs xhtml2pdf reportlab pillow
 
-'''
+```
 
 Pull the local models:
 
-'''bash
+```bash
 
 ollama pull qwen2.5   # extraction & audit (llama3.1 / mistral-nemo also work)
 ollama pull llava     # vision fallback for scanned pages
 
-'''
+```
 
 Drop your FSSAI and BIS PDFs into 'build_chroma_db.py', update the file paths, and run it once to populate './chroma_db':
 
-'''bash
+```bash
 
 python build_chroma_db.py
 
-'''
+```
 
 Make sure 'app.py' points to the backend module ('RAG_Auditor_Master_Pipeline.py', originally 'fssai_pipeline.py'), then launch the UI:
 
-'''bash
+```bash
 
 streamlit run app.py
 
-'''
+```
 
 I generate synthetic test pairs under 'test_web_search_documents/' (via 'generate_web_test_files.py') and 'test_separate_documents/'.
 
