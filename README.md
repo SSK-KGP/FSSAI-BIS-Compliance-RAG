@@ -1,6 +1,6 @@
 # FSSAI & BIS Packaging Compliance Auditor
 
-Checking food-contact packaging compliance by hand gets messy fast. A supplier sends a digital spec sheet in one PDF, a scanned lab certificate in another, and I end up cross-checking migration numbers, heavy metals, and ink declarations against FSSAI rules and BIS standards. I built this tool to automate that audit locally using Ollama, ChromaDB, and Streamlit-no supplier PDFs ever leave your machine. My schema drafts and working notes live in [Compliance Analysis](https://notebook.google.com/notebook/177d624b-dfea-4dc3-8e27-3ee12598fb82).
+Checking food-contact packaging compliance by hand gets messy fast. A supplier sends a digital spec sheet in one PDF, a scanned lab certificate in another, and I end up cross-checking migration numbers, heavy metals, and ink declarations against FSSAI rules and BIS standards. I built this tool to automate that audit locally using Ollama, ChromaDB, and Streamlit-no supplier PDFs ever leave your machine.
 
 ## How it works
 
