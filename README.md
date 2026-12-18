@@ -104,10 +104,15 @@ Suppliers usually send polymer/ink specs and lab reports as separate PDFs. Initi
 | Document(s) | Case | Extracted highlights | Outcome |
 | --- | --- | --- | --- |
 | 'Untitled_Document.pdf' | Full single PDF | 10 SMLs (Ba 0.1, Co 0.01, Cu 0.1, Fe 1.0, Li 0.05, Mn 0.05, Zn 1.0, Sb 0.02, DEHP 0.0, BPA 0.0 mg/kg), OML 4.2 mg/dm² (25.2 mg/kg), HM 15 ppm, IS 15495 & IS 9833, PFAS/NIAS 'true' | **PASS** — no violations |
+
 | '191623525062.pdf' | Incomplete TDS (no CoA) | Missing 'overall_migration_limit', 'heavy_metals_sum', 'ink_compliance_is15495' | **HALTED (Phase 3)** — blocked before Step 4 |
+
 | 'PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf' (Run 1) | Split packet, pre-fix | OML 4.2 mg/dm² (25.2 mg/kg), HM 4 ppm, Sb 0.02 mg/kg, IS 15495; PFAS/NIAS 'null' | **FAIL (false positive)** — tripped on missing PFAS/NIAS |
+
 | 'PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf' (Run 2) | Split packet, Rule 4 relaxed | Same values; 8 optional SMLs marked informational in body | **FAIL (contradiction)** — summary listed those 8 as failures |
+
 | 'PET_Film_TDS.pdf' + 'PET_Film_CoA.pdf' (Runs 3 & 4) | Split packet, consistency rule | OML 4.2 mg/dm² (25.2 mg/kg), HM 4 ppm, Sb 0.02 (<= 0.04), Ba 0.1 (<= 1.0), IS 15495; optional nulls skipped | **PASS** — 'Summary of Failures: None' |
+
 | 'Doc_1_Text_TDS.pdf' + 'Doc_2_Scanned_Image_CoA.pdf' | Mixed digital TDS + scan CoA | Doc 1: 569 chars native text (BOPP, 120 °C, IS 15495); Doc 2: 0 chars (scan: OML 3.8 mg/dm², HM 5 ppm, Ba 0.1, Co 0.01 mg/kg) | **Fixture verified** — splits cleanly to PyMuPDF + LLaVA (audit PDF not recorded yet) |
 
 Because routing checks 'len(text) < 30' page by page, all four combinations work with no code changes: text + text (~1–2 s), text + scan, scan + text, and scan + scan (~10–15 s per scanned page).
