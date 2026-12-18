@@ -117,6 +117,7 @@ Because routing checks 'len(text) < 30' page by page, all four combinations work
 Install the dependencies:
 
 '''bash
+
 pip install streamlit pandas openpyxl pymupdf ollama chromadb sentence-transformers requests beautifulsoup4 ddgs xhtml2pdf reportlab pillow
 
 '''
@@ -124,6 +125,7 @@ pip install streamlit pandas openpyxl pymupdf ollama chromadb sentence-transform
 Pull the local models:
 
 '''bash
+
 ollama pull qwen2.5   # extraction & audit (llama3.1 / mistral-nemo also work)
 ollama pull llava     # vision fallback for scanned pages
 
@@ -132,6 +134,7 @@ ollama pull llava     # vision fallback for scanned pages
 Drop your FSSAI and BIS PDFs into 'build_chroma_db.py', update the file paths, and run it once to populate './chroma_db':
 
 '''bash
+
 python build_chroma_db.py
 
 '''
@@ -139,6 +142,7 @@ python build_chroma_db.py
 Make sure 'app.py' points to the backend module ('RAG_Auditor_Master_Pipeline.py', originally 'fssai_pipeline.py'), then launch the UI:
 
 '''bash
+
 streamlit run app.py
 
 '''
